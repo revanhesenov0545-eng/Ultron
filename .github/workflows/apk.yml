@@ -1,0 +1,25 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          unzip ultron-mobile.zip
+          sed -i 's/npx expo run:android --device --variant release/(cd android \&\& .\/gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a)/' ultron-mobile/kur.sh
+          sed -i 's/ram >= 7 \&\& disk >= 4/false/' ultron-mobile/src/device.ts
+          bash ultron-mobile/kur.sh android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ultron-apk
+          path: ultron-app/android/app/build/outputs/apk/release/app-release.apk
